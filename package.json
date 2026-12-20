@@ -1,0 +1,64 @@
+{
+  "name": "shiyan-douyin-studio",
+  "version": "1.1.0",
+  "description": "拾言本地中文工作台：抖音关键词抓取、评论草稿、AI改写与受控发布",
+  "license": "MIT",
+  "author": "项目贡献者",
+  "homepage": "https://github.com/labubu404/shiyan-douyin-studio#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/labubu404/shiyan-douyin-studio.git"
+  },
+  "bugs": {
+    "url": "https://github.com/labubu404/shiyan-douyin-studio/issues"
+  },
+  "keywords": [
+    "douyin",
+    "tiktok",
+    "comment",
+    "automation",
+    "bridge",
+    "tampermonkey",
+    "cli",
+    "sqlite"
+  ],
+  "main": "cli.js",
+  "bin": {
+    "dy": "./cli.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "studio": "node studio/start.js",
+    "test:studio": "node --test studio/*.test.js",
+    "server": "node server.js",
+    "help": "node cli.js help",
+    "search": "node cli.js search",
+    "get": "node cli.js get",
+    "post": "node cli.js post",
+    "like": "node cli.js like",
+    "delete-comment": "node cli.js delete-comment",
+    "download": "node cli.js download",
+    "my": "node cli.js my",
+    "analyze": "node cli.js analyze",
+    "suggest": "node cli.js suggest",
+    "dashboard": "node cli.js dashboard",
+    "log": "node cli.js log",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "studio:publish": "node studio/start.js --publish",
+    "studio:external": "node studio/start.js --external",
+    "studio:external:publish": "node studio/start.js --external --publish"
+  },
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "better-sqlite3": "^13.2.0",
+    "lucide-static": "^1.94.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.8"
+  },
+  "private": true
+}

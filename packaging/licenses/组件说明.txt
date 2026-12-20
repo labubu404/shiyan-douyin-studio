@@ -1,0 +1,27 @@
+拾言 v1.1  |  Windows x64  |  第三方组件
+
+douyin-cli 基于 f9b73666ed1b24fcbbf208ed81b24acc3ff47688，版权及 MIT 许可见 douyin-cli-MIT.txt。
+https://github.com/Yht20927/douyin-cli
+源码归属和扩展范围见仓库根目录 NOTICE.md。
+工作台、连接脚本组装与 Windows 安装部分为本项目扩展。随包提供工作台使用的 JS 源文件。脚本模板已清空预设 token。
+
+Node.js 26.13.1 及其依赖许可见 Node-LICENSE.txt。
+https://nodejs.org/
+better-sqlite3 13.2.0（MIT）和 lucide-static 1.94.0（ISC 等）许可见 douyin-cli/node_modules 下对应目录的 LICENSE。
+https://github.com/WiseLibs/better-sqlite3
+https://lucide.dev/
+
+Qwen3-VL-2B-Instruct-GGUF（Q4_K_M 及 Q8_0 视觉投影，未修改，Apache 2.0）
+https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct-GGUF
+llama.cpp b13528（Windows Vulkan x64，MIT） https://github.com/ggml-org/llama.cpp/releases/tag/b13528
+LLVM OpenMP 许可见 douyin-cli/storage/local-vision/bin/LICENSE-LLVM-OpenMP。
+
+FFmpeg n8.1.4-43-gfc652537fd 以独立进程调用，随附 LGPLv3 共享库版本，未经本项目修改。
+发行构建 https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases
+源代码 https://github.com/FFmpeg/FFmpeg/tree/fc652537fd
+源码包 FFmpeg-fc652537fd.tar.gz，构建脚本参考 FFmpeg-Builds.tar.gz，编译配置见 FFmpeg-build.txt。
+软件许可详见 FFmpeg-LICENSE.txt、LGPL-3.0.txt 和 GPL-3.0.txt。
+
+Windows 安装器采用 NSIS 制作。缺少运行库时调用 Microsoft Visual C++ Redistributable x64 原版安装程序。
+https://aka.ms/vs/17/release/vc_redist.x64.exe
+Tampermonkey 由使用者自行从官方渠道安装，不随安装包分发。

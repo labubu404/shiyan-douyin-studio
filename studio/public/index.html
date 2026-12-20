@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>拾言 v1.1 · 抖音互动工作台</title>
+    <link rel="icon" href="/brand.svg" />
+    <link rel="stylesheet" href="/app.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <aside id="sidebar">
+      <div class="brand">
+        <img src="/brand.svg" width="38" alt="" />
+        <div><b>拾言</b><small>抖音互动助手 · v1.1</small></div>
+      </div>
+      <nav>
+        <label>工作空间</label>
+        <button data-page="home" class="active"><i data-i="layout-dashboard"></i>互动工作台</button>
+        <button data-page="drafts"><i data-i="inbox"></i>待审草稿<span id="badge"></span></button>
+        <button data-page="history"><i data-i="history"></i>任务记录</button>
+        <label>配置</label>
+        <button data-page="connect"><i data-i="unplug"></i>账号连接</button>
+        <button data-page="model"><i data-i="sliders-horizontal"></i>模型设置</button>
+      </nav>
+      <div class="foot">
+        <button data-page="guide"><i data-i="circle-help"></i>使用指南</button>
+        <div class="service">
+          <span class="dot"></span><span id="serviceText">本地服务在线</span
+          ><button id="power" title="关闭本地服务" aria-label="关闭本地服务"><i data-i="power"></i></button>
+        </div>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+    <main>
+      <header>
+        <button class="small-btn icon-btn" id="fold" title="展开或收起导航"><i data-i="panel-left"></i></button
+        ><span class="divider"></span><b id="sectionLabel">互动工作台</b>
+        <div class="push"></div>
+        <div class="segment" id="environment">
+          <button id="demo"><i data-i="flask-conical"></i>演示模式</button
+          ><button id="real"><i data-i="radio"></i>真实模式</button>
+        </div>
+        <button class="outline" id="connection" data-page="connect">
+          <i data-i="plug"></i><span>连接抖音</span>
+        </button>
+      </header>
+      <div class="wrap">
+        <div id="pausePanel" class="notice orange" role="alert" hidden></div>
+        <div id="updatePanel" class="notice orange" hidden>
+          检测到旧版连接脚本，真实任务已停用。请更新脚本并刷新所有抖音标签页。
+          <button class="link" data-page="connect">去更新</button>
+        </div>
+        <section id="home">
+          <div class="page-head">
+            <h1>新建互动任务</h1>
+            <button class="quiet" id="reset"><i data-i="rotate-ccw"></i>恢复默认</button>
+          </div>
+          <div class="create">
+            <div class="panel config">
+              <div class="field-head">
+                <label for="kw">搜索关键词</label><small>回车或逗号添加，最多 10 个</small>
+              </div>
+              <div id="keyword" class="keyword">
+                <i data-i="search"></i>
+                <div id="tags"></div>
+                <input id="kw" maxlength="600" placeholder="输入关键词" autocomplete="off" />
+              </div>
+              <div class="field-head"><label>互动方式</label></div>
+              <div id="modes">
+                <button data-mode="video">
+                  <i data-i="message-square-text"></i><strong>视频评论</strong><small>使用模板评论视频</small>
+                </button>
+                <button data-mode="reply">
+                  <i data-i="messages-square"></i><strong>评论区回复</strong><small>匹配关键词后回复</small>
+                </button>
+                <button data-mode="vision">
+                  <i data-i="sparkles"></i><strong>AI 看视频</strong><small>分析画面生成评论</small>
+                </button>
+              </div>
+              <div id="replyFields" hidden>
+                <div class="field-head">
+                  <label for="match">匹配评论关键词</label><small>包含任一词，逗号分隔</small>
+                </div>
+                <input id="match" placeholder="求地址，在哪里，位置" />
+              </div>
+              <div class="field-head">
+                <label for="template" id="copyLabel">评论模板</label>
+                <div class="segment" id="writer" hidden>
+                  <button id="fixed">模板</button><button id="smart">AI 生成</button>
+                </div>
+                <button id="modelLink" class="link" data-page="model" hidden>
+                  <i data-i="settings-2"></i>模型设置
+                </button>
+              </div>
+              <div class="editor">
+                <textarea id="template" maxlength="200" rows="3" aria-label="文案和写作要求"></textarea>
+                <div class="editor-footer">
+                  <div id="variables"></div>
+                  <small id="number"></small>
+                </div>
+              </div>
+              <div id="rewritePanel">
+                <label class="switch-row"><span>本机 AI 改写</span><input id="rewrite" type="checkbox" role="switch" /><span class="switch"></span></label>
+                <small id="rewriteHint"></small>
+              </div>
+              <div class="field-head settings">
+                <label for="limit">视频数量上限</label>
+                <div class="counter">
+                  <button id="minus" aria-label="减少数量"><i data-i="minus"></i></button
+                  ><input type="number" min="1" max="20" id="limit" aria-label="视频数量" /><button
+                    id="plus"
+                    aria-label="增加数量"
+                  >
+                    <i data-i="plus"></i>
+                  </button>
+                </div>
+              </div>
+              <details id="more">
+                <summary><i data-i="list-filter"></i>更多筛选设置<i data-i="chevron-down"></i></summary>
+                <div class="extra">
+                  <label for="exclude">排除词</label>
+                  <input id="exclude" placeholder="标题或原评论中含任一词就跳过，用逗号分隔" />
+                  <div id="replyNumbers" hidden>
+                    <label>每个视频读取的一级评论数<input id="scan" min="1" max="100" type="number" /></label
+                    ><label>每个视频最多回复数<input id="per" type="number" min="1" max="5" /></label>
+                  </div>
+                  <small>对全部关键词的搜索结果去重后，交替选取最多 20 个视频。</small>
+                </div>
+              </details>
+            </div>
+            <div class="right">
+              <div class="panel preview">
+                <div class="preview-top">
+                  <i data-i="eye"></i><strong>效果预览</strong><span>示例数据</span>
+                </div>
+                <div class="scene">
+                  <div class="caption">
+                    <b>@山野来信</b><span id="sceneTitle">第一次湖边露营，收获一场橘色日落</span>
+                  </div>
+                </div>
+                <div class="message">
+                  <div id="original" hidden><b>林间风</b><span>求地址，周末想带孩子去！</span></div>
+                  <div class="line">
+                    <img src="/brand.svg" alt="" width="29" />
+                    <div>
+                      <div class="by">我的评论</div>
+                      <div id="sample"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="panel run">
+                <label class="switch-row"
+                  ><span>自动发送</span><input id="auto" type="checkbox" role="switch" /><span
+                    class="switch"
+                  ></span
+                ></label>
+                <div id="sendHint"></div>
+                <button id="launch" class="primary"><i data-i="play"></i>运行演示</button>
+              </div>
+            </div>
+          </div>
+          <div class="recent-header">
+            <h2>最近任务</h2>
+            <button class="link" data-page="history">查看全部<i data-i="arrow-right"></i></button>
+          </div>
+          <div class="panel" id="recent"></div>
+        </section>
+        <section id="other" hidden></section>
+      </div>
+    </main>
+    <dialog id="pauseDialog" aria-labelledby="pauseTitle">
+      <h2 id="pauseTitle">抖音访问已暂停</h2>
+      <p>请在抖音网页自行完成验证。任务进度和草稿已保留，关闭提示不会恢复发送。</p>
+      <div class="modal-actions"><button class="primary" id="pauseDismiss">知道了</button></div>
+    </dialog>
+    <dialog id="modal">
+      <div id="modalBody"></div>
+      <div class="modal-actions">
+        <button class="outline" id="cancel">取消</button><button id="confirm" class="primary">确认</button>
+      </div>
+    </dialog>
+    <div aria-live="polite" id="toast" hidden></div>
+  </body>
+</html>
