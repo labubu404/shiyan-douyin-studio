@@ -1,14 +1,16 @@
 # 拾言 · Douyin Studio
 
-## [⬇ 直接下载 Windows 一键安装包 · v1.1.0](https://github.com/labubu404/shiyan-douyin-studio/releases/download/v1.1.0/Shiyan-1.1.0-Windows-x64-Setup.exe)
+## [⬇ 直接下载 Windows 一键安装包 · v1.1.1](https://github.com/labubu404/shiyan-douyin-studio/releases/download/v1.1.1/Shiyan-1.1.1-Windows-x64-Setup.exe)
 
-**Windows 10 / 11 x64 · 1.61 GiB**　[安装说明与版本详情](https://github.com/labubu404/shiyan-douyin-studio/releases/tag/v1.1.0) · [SHA-256 校验文件](https://github.com/labubu404/shiyan-douyin-studio/releases/download/v1.1.0/SHA256SUMS.txt)
+**Windows 10 / 11 x64 · 1.61 GiB**　[安装说明与版本详情](https://github.com/labubu404/shiyan-douyin-studio/releases/tag/v1.1.1) · [SHA-256 校验文件](https://github.com/labubu404/shiyan-douyin-studio/releases/download/v1.1.1/SHA256SUMS.txt)
 
 **用关键词找到视频，把想回复的评论整理成一份可审核的草稿清单。** 拾言在本机运行，你可以对照视频标题和原评论修改文案，再决定是否发送。
 
 安装包已包含 Node.js、FFmpeg、本机 AI 模型和中文使用说明。请预留至少 3 GB 磁盘空间。使用本机模型无需 API 密钥。
 
-> 安装包未做代码签名。请按[发布页](https://github.com/labubu404/shiyan-douyin-studio/releases/tag/v1.1.0)的说明核对 SHA-256，校验不一致时请勿运行。
+> 安装包未做代码签名。请按[发布页](https://github.com/labubu404/shiyan-douyin-studio/releases/tag/v1.1.1)的说明核对 SHA-256，校验不一致时请勿运行。
+
+**v1.1.1 更新**　AI 写作或 AI 看视频遇到本任务内重复的文案会重试一次，仍然重复就跳过当前条目，继续下一条。任务详情会分别显示各类跳过原因和数量。[查看更新记录](CHANGELOG.md)
 
 ## 第一次使用
 
