@@ -201,6 +201,25 @@ test('远端错误、原始签名和提示词不进入错误信息，截断及�
   }
 });
 
+test('单条输出分为空、不可用和需精简三类，敏感内容与服务故障不能降级为跳过', async () => {
+  for (const [value, reason] of [['  ', 'empty'], ['🌄', 'empty'], ['SKIP', 'invalid'],
+    ['https://example.invalid', 'invalid'], ['字'.repeat(301), 'invalid']]) {
+    await offline(() => response(value), async () => {
+      await assert.rejects(generate(base), { code: 'STUDIO_CONTENT_SKIP', reason });
+    });
+  }
+  const candidate = '字'.repeat(101);
+  await offline(() => response(candidate), async () => {
+    await assert.rejects(generate(base), { code: 'STUDIO_CONTENT_REVIEW', candidate });
+  });
+  for (const mock of [() => response(candidate + llm.api_key), () => Response.json({}),
+    () => new Response('', { status: 429 })]) {
+    await offline(mock, async () => {
+      await assert.rejects(generate(base), (e) => !e.code && !e.candidate);
+    });
+  }
+});
+
 test('模型超时和用户取消会中止正在进行的请求', async () => {
   const waiting = (_, { signal }) =>
     new Promise((resolve, reject) => {

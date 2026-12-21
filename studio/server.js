@@ -270,7 +270,7 @@ function start({ home = root, port = 19423, bridgePort } = {}) {
       const route = req.url;
       if (req.method === 'GET') {
         if (route === '/health') return send({
-          studio: 'shiyan', version: '1.1.0', installed: process.argv.includes('--installed'),
+          studio: 'shiyan', version: '1.1.1', installed: process.argv.includes('--installed'),
           ready: !!engine, readOnly, useLocal,
         });
         if (Object.hasOwn(assets, route)) {

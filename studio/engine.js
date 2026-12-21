@@ -119,6 +119,28 @@ function counts(job) {
   for (const r of job.rows) o[r.status] = (o[r.status] || 0) + 1;
   return o;
 }
+// 只处理明确的单条文案问题。取消、验证、网络和模型服务错误仍由任务层处理。
+async function generateCandidate(create, used, signal) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    signal.throwIfAborted();
+    let text, review;
+    try {
+      text = clean(await create());
+    } catch (error) {
+      signal.throwIfAborted();
+      if (error?.verification) throw error;
+      if (error?.code === 'STUDIO_CONTENT_SKIP' && ['empty', 'invalid'].includes(error.reason))
+        return { skip: error.reason };
+      if (error?.code !== 'STUDIO_CONTENT_REVIEW') throw error;
+      text = clean(error.candidate);
+      review = error.message;
+    }
+    signal.throwIfAborted();
+    if (!text) return { skip: 'empty' };
+    if (!used.includes(text)) return { text, review };
+  }
+  return { skip: 'duplicate' };
+}
 class Engine {
   constructor({ file, createLive, generate, config, canUse, hasFfmpeg, rewrite, readOnly = false, onPause }) {
     Object.assign(this, { file, createLive, generate, config, canUse, hasFfmpeg, rewrite, readOnly, onPause });
@@ -400,12 +422,18 @@ class Engine {
                 },
                 avoid: used.slice(-10),
               });
-            r.text = s.demo ? previewAI(v, c) : clean(await create());
-            if (!s.demo && used.includes(r.text)) r.text = clean(await create());
-            check(
-              r.text && (s.demo || !used.includes(r.text)),
-              '模型返回空文案或重复文案，已停止，请调整写作要求',
-            );
+            const candidate = s.demo ? { text: previewAI(v, c) } : await generateCandidate(create, used, signal);
+            signal.throwIfAborted();
+            if (candidate.skip) {
+              job.generationSkips ??= { duplicate: 0, empty: 0, invalid: 0 };
+              job.generationSkips[candidate.skip]++;
+              job.skipped++;
+              work.choices.shift();
+              this.save();
+              continue;
+            }
+            r.text = candidate.text;
+            if (candidate.review) r.review = candidate.review;
             used.push(r.text);
           } else if (s.rewrite) {
             r.source = fill(s.template, v, c);
@@ -447,7 +475,7 @@ class Engine {
       job.info = !job.videos.length
         ? '没有找到符合条件的视频，请更换搜索词或检查排除词'
         : !job.rows.length
-          ? '未生成草稿，请检查筛选词或已处理的目标'
+          ? (job.generationSkips ? '任务已完成，本次没有可用文案，请查看跳过原因' : '未生成草稿，请检查筛选词或已处理的目标')
           : s.auto
             ? s.demo
               ? '模拟发送完成，未连接抖音'

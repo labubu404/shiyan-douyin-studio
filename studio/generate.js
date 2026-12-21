@@ -18,6 +18,9 @@ class GenerationError extends Error {}
 function fail(message) {
   throw new GenerationError(message);
 }
+function skipContent(reason, message) {
+  throw Object.assign(new GenerationError(message), { code: 'STUDIO_CONTENT_SKIP', reason });
+}
 
 let ffmpeg;
 function findFfmpeg() {
@@ -277,17 +280,23 @@ async function complete(url, llm, options, frames, signal) {
   }
   const choice = (await res.json())?.choices?.[0];
   const text = choice?.message?.content;
-  if (typeof text !== 'string' || !text.trim() || choice.finish_reason === 'length' || choice.message.refusal) {
+  if (typeof text !== 'string' || choice.message.refusal) {
     fail('模型没有返回完整文案，请检查模型设置');
   }
+  if (choice.finish_reason === 'length') skipContent('invalid', '模型没有返回完整文案');
+  if (!text.trim()) skipContent('empty', '生成内容为空，请重新生成');
   const result = text.trim().replace(/^(?:“(.+)”|"(.+)")$/u, '$1$2');
-  if (/^SKIP\b/i.test(result)) fail('当前素材不足以生成贴切文案，请换一条作品或评论');
-  if (/[\r\n]|https?:\/\/|www\.|<[^>]+>|\x60{3}|1[3-9]\d{9}/i.test(result) || Array.from(result).length > 100) {
-    fail('模型输出含异常格式、联系方式或篇幅过长，请重新生成');
-  }
-  // 完全相同的文案交由任务引擎统一判断，必要时重试一次。
-  if (!/[\p{L}\p{N}]/u.test(result)) fail('生成内容为空，请重新生成');
   if (llm.api_key?.length >= 8 && result.includes(llm.api_key)) fail('模型结果含敏感信息，已拦截');
+  if (/^SKIP\b/i.test(result)) skipContent('invalid', '当前素材不足以生成贴切文案，请换一条作品或评论');
+  if (/[\r\n]|https?:\/\/|www\.|<[^>]+>|\x60{3}|1[3-9]\d{9}/i.test(result) || result.length > 300) {
+    skipContent('invalid', '模型输出含异常格式、联系方式或篇幅过长，请重新生成');
+  }
+  if (!/[\p{L}\p{N}]/u.test(result)) skipContent('empty', '生成内容为空，请重新生成');
+  if (Array.from(result).length > 100) {
+    throw Object.assign(new GenerationError('文案超过 100 字，请精简后核对'), {
+      code: 'STUDIO_CONTENT_REVIEW', candidate: result,
+    });
+  }
   return result;
 }
 

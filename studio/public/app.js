@@ -550,7 +550,7 @@ function setup() {
     <div class="panel card"><div class="between"><b>FFmpeg 视频取帧</b><span class="status ${state.ffmpeg ? 'online' : 'failed'}">${state.ffmpeg ? '已就绪' : '不可用'}</span></div><p>默认从视频临时副本提取 4 张画面，不分析音频。无法提取画面时会停止任务。</p></div>`;
   } else {
     html = `<div class="panel card">
-    <div class="between"><h2>拾言 v1.1</h2><a href="/guide.html" target="_blank" rel="noopener">完整使用说明 ↗</a></div>
+    <div class="between"><h2>拾言 v1.1.1</h2><a href="/guide.html" target="_blank" rel="noopener">完整使用说明 ↗</a></div>
     ${step(1, '先用演示模式试一遍', '<p>演示使用 5 个本地模拟视频和固定示例文案，不会登录抖音、调用外部模型或公开发送。评论筛选可试「求地址」「在哪里」「清单」「门票」。任务会标注演示，无法转为真实发送。</p>')}
     ${step(2, '选择互动方式', '<p><b>视频评论</b>　用模板给搜索到的视频发一级评论，支持插入作者、标题。</p><p><b>评论区回复</b>　按关键词筛选一级评论，逐条用模板或 AI 回复。可在更多筛选设置里调整读取量与回复数。</p><p><b>AI 看视频</b>　根据真实画面和视频标题生成不同评论，需配置视觉模型。支持的视频大小上限为 128 MiB。</p>')}
     ${step(3, '连接账号，生成草稿', '<p>在「账号连接」按提示安装扩展和脚本并登录抖音。每次打开工作台默认进入演示。切换到真实模式后先用 1 个视频生成草稿，核对视频和原评论。</p>' + (state.readOnly ? '<p>当前仅可生成草稿。如需发送，请先通过左下角的电源按钮关闭服务，源码版执行 npm run studio:publish，安装版从开始菜单选择「拾言 · 允许发布」。</p>' : '<p>当前允许发布。请在任务详情中核对账号，只勾选审核通过的草稿，再确认数量。</p>'))}
@@ -606,6 +606,11 @@ function renderTask() {
     ? '只读模式 · 草稿已保存，可在本机编辑或导出。发布功能已关闭。'
     : j.info;
   const total = rows.filter((r) => ['sent', 'simulated'].includes(r.status)).length;
+  const skips = j.generationSkips;
+  const skipInfo = skips
+    ? '<p>其中 AI 生成跳过　重试后仍重复 ' + esc(skips.duplicate) + ' 条　空文案 ' + esc(skips.empty) +
+      ' 条　素材不足或输出异常 ' + esc(skips.invalid) + ' 条。以上均未发送。</p>'
+    : '';
   const controls = `<div class="bar">${busy ? '<button class="danger" id="stop">停止任务</button>' : '<button class="outline" id="reuse">复用设置</button>'}
   <button class="outline" id="export" ${!j.videos.length ? 'disabled' : ''}>${icon('download')}导出 CSV</button></div>`;
   const head = `<div class="page-head"><div class="bar"><button class="small-btn" data-page="history" aria-label="任务记录">${icon('arrow-left')}</button><h1>任务详情</h1>${status(j.state)}</div>${controls}</div>
@@ -615,6 +620,7 @@ function renderTask() {
     <div class="summary">
     <div><b>${j.videos.length}</b>个视频</div>${j.s.mode === 'reply' ? '<div><b>' + j.scanned + '</b>条评论已筛选</div>' : ''}<div><b>${drafts}</b>条待审</div><div><b>${total}</b>${j.s.demo ? '条已模拟' : '条已回读'}</div><div><b>${j.skipped + rows.filter((r) => r.status === 'skipped').length}</b>项跳过</div>
     </div>
+    ${skipInfo}
     ${j.s.mode === 'reply' ? '<p>匹配词　' + esc(j.s.match.join('、')) + (j.s.exclude.length ? '　排除词　' + esc(j.s.exclude.join('、')) : '') + '</p>' : ''}
     <div class="notice ${j.state === 'failed' ? 'orange' : ''}">${esc(info)}${j.s.demo ? ' · 仅限演示，不会实际发送。' : ''}</div>
   </div>
@@ -653,7 +659,7 @@ function renderTask() {
     '<div class="panel">' +
     (tab === 'videos'
       ? videos || empty('暂无视频')
-      : toolbar + (shown || empty(busy ? '正在处理，请稍候…' : '没有匹配的互动内容'))) +
+      : toolbar + (shown || empty(busy ? '正在处理，请稍候…' : skips ? '本次没有可展示的文案' : '没有匹配的互动内容'))) +
     '</div>';
   if ($('stop'))
     $('stop').onclick = async () => {

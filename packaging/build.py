@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parents[1]
 os.chdir(root)
 out=root/'dist'
 out.mkdir(exist_ok=True,parents=True)
-installer=out/'拾言 v1.1 更新版 - Windows x64 安装包.exe'
+installer=out/'拾言 v1.1.1 更新版 - Windows x64 安装包.exe'
 work=root/'storage/build-v1'
 stage=work/'payload'
 app='douyin-cli/'
@@ -119,8 +119,8 @@ print(len(files),'files, bytes',size,'privacy checks passed',flush=True)
 if '--stage' in sys.argv:sys.exit()
 sp.run([nsis,'/V2','/DOUT='+str(installer),'/DKBYTES='+str(size//1024),pack/'setup.nsi'],check=True)
 print('Built',installer.name,installer.stat().st_size,digest(installer))
-shutil.copyfile('studio/public/guide.html',out/'拾言 v1.1 使用说明.html')
-(out/'SHA256.txt').write_text(''.join(digest(f)+'  '+f.name+'\n' for f in [installer,out/'拾言 v1.1 使用说明.html']),'utf8')
+shutil.copyfile('studio/public/guide.html',out/'拾言 v1.1.1 使用说明.html')
+(out/'SHA256.txt').write_text(''.join(digest(f)+'  '+f.name+'\n' for f in [installer,out/'拾言 v1.1.1 使用说明.html']),'utf8')
 
 
 

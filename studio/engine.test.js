@@ -214,12 +214,120 @@ test('视频理解按视频分别生成一级评论，重复文案会重试一�
   );
 });
 
-test('模型一直重复时停止，已经留存的草稿可恢复且不发送', async (t) => {
+test('模型一直重复时跳过后续视频，任务正常完成，去重统计和原草稿可恢复', async (t) => {
   const { engine, restart, sent } = fixture(t, { generate: async () => '同一句话' });
   const job = await run(engine, { mode: 'vision' });
+  assert.equal(job.state, 'done');
+  assert.equal(job.skipped, 1);
+  assert.deepEqual(job.generationSkips, { duplicate: 1, empty: 0, invalid: 0 });
+  const next = restart();
+  assert.deepEqual(next.find(job.id).generationSkips, job.generationSkips);
+  assert.deepEqual(next.list()[0].counts, { draft: 1 });
+  assert.equal(sent.length, 0);
+});
+
+test('AI 回复重试一次仍重复，仅跳过当前评论，其他评论逐条生成并回读', async (t) => {
+  const events = [];
+  const { engine, client, sent } = fixture(t, {
+    generate: async ({ comment: c }) => {
+      events.push('生成' + c.text);
+      assert.ok(events.length <= 8);
+      return c.id === comment(3).id ? '新回复' : ' 同一回复 ';
+    },
+  });
+  client.comments = async () => [comment(1, '问题甲'), comment(2, '问题乙'), comment(3, '问题丙')];
+  client.publish = async (row) => {
+    sent.push(row);
+    events.push('发送' + row.text);
+    await new Promise((resolve) => setImmediate(resolve));
+    events.push('回读' + row.text);
+    return verified;
+  };
+  const job = await run(engine, {
+    ...automatic, mode: 'reply', ai: true, match: ['问题'], limit: 1, per: 3,
+  });
+  assert.equal(job.state, 'done');
+  assert.deepEqual(events, [
+    '生成问题甲', '发送同一回复', '回读同一回复',
+    '生成问题乙', '生成问题乙',
+    '生成问题丙', '发送新回复', '回读新回复',
+  ]);
+  assert.deepEqual(sent.map((r) => r.commentId), [comment(1).id, comment(3).id]);
+  assert.deepEqual(job.rows.map((r) => r.commentId), [comment(1).id, comment(3).id]);
+  assert.deepEqual(engine.list()[0].counts, { sent: 2 });
+  assert.equal(job.skipped, 1);
+  assert.deepEqual(job.generationSkips, { duplicate: 1, empty: 0, invalid: 0 });
+});
+
+test('空文案和可跳过的单条内容错误分别计数，后续有效回复照常生成', async (t) => {
+  let calls = 0;
+  const { engine, client, sent } = fixture(t, {
+    generate: async ({ comment: c }) => {
+      assert.ok(++calls <= 8);
+      if (c.id === comment(1).id) return '  ';
+      if (c.id === comment(4).id) return '有效回复';
+      const reason = c.id === comment(2).id ? 'empty' : 'invalid';
+      throw Object.assign(new Error('单条内容异常'), { code: 'STUDIO_CONTENT_SKIP', reason });
+    },
+  });
+  client.comments = async () => [1, 2, 3, 4].map((i) => comment(i, '提问' + i));
+  const job = await run(engine, { mode: 'reply', ai: true, match: ['提问'], limit: 1, per: 4 });
+  assert.equal(job.state, 'done');
+  assert.equal(job.skipped, 3);
+  assert.deepEqual(job.generationSkips, { duplicate: 0, empty: 2, invalid: 1 });
+  assert.deepEqual(job.rows.map((r) => r.text), ['有效回复']);
+  assert.equal(sent.length, 0);
+});
+
+test('超长可编辑文案只留待审，后续正常文案按原设置处理', async (t) => {
+  const { engine, sent } = fixture(t, {
+    generate: async ({ video: v }) => {
+      if (v.id === video(1).id) throw Object.assign(new Error('请精简'), {
+        code: 'STUDIO_CONTENT_REVIEW', candidate: '字'.repeat(101),
+      });
+      return '下一条';
+    },
+  });
+  const job = await run(engine, { ...automatic, mode: 'vision' });
+  assert.equal(job.state, 'done');
+  assert.equal(job.rows[0].review, '请精简');
+  assert.equal(job.rows[0].status, 'draft');
+  assert.deepEqual(sent.map(x => x.text), ['下一条']);
+  assert.throws(() => engine.batch({ id: job.id, ids: [job.rows[0].id], confirm: account }), /核对/);
+});
+
+test('全部内容为空时正常完成，停止信号优先于跳过和重试', async (t) => {
+  let stop = false;
+  const { engine, sent } = fixture(t, {
+    generate: async () => {
+      if (stop) engine.stop(engine.active.id);
+      return '';
+    },
+  });
+  const empty = await run(engine, { ...automatic, mode: 'vision' });
+  assert.equal(empty.state, 'done');
+  assert.equal(empty.generationSkips.empty, 2);
+  assert.equal(empty.rows.length, 0);
+  stop = true;
+  const stopped = await run(engine, { ...automatic, mode: 'vision' });
+  assert.equal(stopped.state, 'stopped');
+  assert.equal(stopped.skipped, 0);
+  assert.equal(sent.length, 0);
+});
+
+test('模型服务故障仍会中止，不能按单条内容问题跳过并继续发送', async (t) => {
+  let calls = 0;
+  const { engine, sent } = fixture(t, {
+    generate: async () => {
+      if (++calls === 1) throw new Error('模型服务不可用');
+      return '不应生成';
+    },
+  });
+  const job = await run(engine, { ...automatic, mode: 'vision' });
   assert.equal(job.state, 'failed');
-  assert.match(job.info, /重复/);
-  assert.deepEqual(restart().list()[0].counts, { draft: 1 });
+  assert.equal(calls, 1);
+  assert.equal(job.skipped, 0);
+  assert.equal(job.rows.length, 0);
   assert.equal(sent.length, 0);
 });
 

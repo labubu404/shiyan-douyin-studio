@@ -3,19 +3,19 @@ RequestExecutionLevel user
 ManifestDPIAware true
 SetCompressor zlib
 CRCCheck force
-Name "拾言 v1.1 更新版"
-Caption "拾言 v1.1 更新版"
+Name "拾言 v1.1.1 更新版"
+Caption "拾言 v1.1.1 更新版"
 OutFile "${OUT}"
 InstallDir "$LOCALAPPDATA\Programs\Shiyan"
 ShowInstDetails nevershow
 ShowUninstDetails nevershow
 AutoCloseWindow true
-BrandingText "拾言   /   Windows x64    1.1.0"
-VIProductVersion "1.1.0.0"
+BrandingText "拾言   /   Windows x64    1.1.1"
+VIProductVersion "1.1.1.0"
 VIAddVersionKey "ProductName" "拾言"
-VIAddVersionKey "FileDescription" "拾言 v1.1 更新版 · 离线安装"
-VIAddVersionKey "FileVersion" "1.1.0"
-VIAddVersionKey "ProductVersion" "1.1.0"
+VIAddVersionKey "FileDescription" "拾言 v1.1.1 更新版 · 离线安装"
+VIAddVersionKey "FileVersion" "1.1.1"
+VIAddVersionKey "ProductVersion" "1.1.1"
 VIAddVersionKey "LegalCopyright" "拾言及各开源组件作者"
 !include "MUI2.nsh"
 !include "x64.nsh"
@@ -23,7 +23,7 @@ VIAddVersionKey "LegalCopyright" "拾言及各开源组件作者"
 !define MUI_ICON "brand.ico"
 !define MUI_UNICON "brand.ico"
 !define MUI_WELCOMEFINISHPAGE_BITMAP "welcome.bmp"
-!define MUI_WELCOMEPAGE_TITLE "拾言   v1.1 更新版"
+!define MUI_WELCOMEPAGE_TITLE "拾言   v1.1.1 更新版"
 !define MUI_WELCOMEPAGE_TEXT "将为当前用户安装抖音互动工作台、本机 AI 模型和视频取帧工具。请预留 3 GB 可用空间。$\r$\n$\r$\n安装后自动打开工作台，默认仅生成草稿。连接真实账号时，请自行授权浏览器脚本并扫码登录。$\r$\n$\r$\n如已打开拾言，请先关闭本地服务。缺少运行库时，Windows 可能提示安装 Microsoft Visual C++。"
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW WelcomeShow
 !insertmacro MUI_PAGE_WELCOME
@@ -97,8 +97,8 @@ Section "拾言"
   ${If} $isolated == 1
     WriteINIStr "$INSTDIR\test.ini" "test" "isolated" "1"
   ${Else}
-    WriteRegStr HKCU "${ARP}" "DisplayName" "拾言 v1.1 更新版"
-    WriteRegStr HKCU "${ARP}" "DisplayVersion" "1.1.0"
+    WriteRegStr HKCU "${ARP}" "DisplayName" "拾言 v1.1.1 更新版"
+    WriteRegStr HKCU "${ARP}" "DisplayVersion" "1.1.1"
     WriteRegStr HKCU "${ARP}" "DisplayIcon" "$INSTDIR\拾言.exe"
     WriteRegStr HKCU "${ARP}" "InstallLocation" "$INSTDIR"
     WriteRegStr HKCU "${ARP}" "UninstallString" '"$INSTDIR\卸载拾言.exe"'
